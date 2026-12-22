@@ -646,8 +646,8 @@ def build_actions(arm_obj) -> None:
         set_pose_rot(pb["shin_L"], rx_deg=max(0, -swing) * -42 - 12)
         set_pose_rot(pb["thigh_R"], rx_deg=-swing * 48)
         set_pose_rot(pb["shin_R"], rx_deg=max(0, swing) * -42 - 12)
-        set_pose_rot(pb["arm_L"], rx_deg=-swing * 36, ry_deg=-18)
-        set_pose_rot(pb["arm_R"], rx_deg=swing * 36, ry_deg=18)
+        set_pose_rot(pb["arm_L"], rx_deg=-swing * 30, ry_deg=-24)
+        set_pose_rot(pb["arm_R"], rx_deg=swing * 30, ry_deg=24)
         set_pose_rot(pb["tail_1"], rx_deg=-10 + math.sin(t * 2) * 10, rz_deg=math.cos(t) * 20)
         set_pose_rot(pb["tail_2"], rx_deg=math.sin(t * 2 - 0.7) * 14, rz_deg=math.cos(t - 0.7) * 24)
         set_pose_rot(pb["tail_3"], rz_deg=math.cos(t - 1.4) * 28)
@@ -867,6 +867,28 @@ def main() -> None:
     sock.parent_bone = "brain"
     sock.matrix_parent_inverse = (arm_obj.matrix_world @ Matrix.Translation(arm_obj.data.bones["brain"].tail_local)).inverted()
 
+    # Add expressive glTF facial & brain Shape Keys (Morph Targets)!
+    def add_shape_key(obj, key_name: str, transform_fn) -> None:
+        if obj.data.shape_keys is None:
+            obj.shape_key_add(name="Basis", from_mix=False)
+        sk = obj.shape_key_add(name=key_name, from_mix=False)
+        for i, v in enumerate(obj.data.vertices):
+            sk.data[i].co = transform_fn(v.co.copy())
+        sk.value = 0.0
+
+    # 1. Mouth_FAAHHH: drop lower jaw & open mouth cavity wide for shouting FAAHHH!
+    add_shape_key(jaw, "Mouth_FAAHHH", lambda p: Vector((p.x, p.y - (0.025 if p.y < -0.15 else 0.0), p.z - 0.068 * max(0.0, min(1.0, (-p.y - 0.08) / 0.25)))))
+    add_shape_key(mouth, "Mouth_FAAHHH", lambda p: Vector((p.x * 1.12, p.y * 1.08, p.z * 2.15 - 0.008)))
+
+    # 2. Brain_Overload: swell giant pink brain radially +15% during charge/laser/overcharge!
+    brain_center = Vector((0.0, 0.17, 1.32))
+    add_shape_key(brain, "Brain_Overload", lambda p: brain_center + (p - brain_center) * 1.15)
+
+    # 3. Eyes_Strain: intense squint under psychic strain!
+    for ep in eye_parts:
+        if "Eye_" in ep.name or "EyeRim_" in ep.name:
+            add_shape_key(ep, "Eyes_Strain", lambda p: Vector((p.x, p.y, p.z * 0.56)))
+
     # Author all 6 gameplay actions
     build_actions(arm_obj)
 
@@ -880,7 +902,7 @@ def main() -> None:
     tri_count = sum(sum(max(0, len(p.vertices) - 2) for p in o.data.polygons) for o in col_low.objects if o.type == "MESH")
     print(f"Saved {BLEND_OUT} | LOW meshes={len(col_low.objects)} | tris={tri_count}")
 
-    # Export GLB with all actions & packed PBR textures
+    # Export GLB with all actions, morph shape keys, and WebP-compressed packed textures
     GLB_OUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     for o in list(col_low.objects) + [arm_obj, sock]:
@@ -897,6 +919,9 @@ def main() -> None:
         export_normals=True,
         export_materials="EXPORT",
         export_skins=True,
+        export_morph=True,
+        export_morph_normal=True,
+        export_image_format="WEBP",
         export_animations=True,
         export_animation_mode="ACTIONS",
         export_force_sampling=True,

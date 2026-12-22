@@ -32,10 +32,14 @@ When modifying or regenerating `CH_MouseBrain`, preserve every signature element
 
 ## 2. Skills & Plugins
 
-### Already Bundled in This Repo (`.agents/skills/` — 11 skills)
+### Already Bundled in This Repo (`.agents/skills/` — 19 skills)
 Antigravity automatically discovers workspace skills under `.agents/skills/`:
-- **Blender 3D**: `blender-image-to-3d` (source: `majidmanzarpour/blender-game-skills`)
-- **Three.js Game Suite** (source: `majidmanzarpour/threejs-game-skills`):
+- **Blender 3D** (`majidmanzarpour/blender-game-skills` + `arjun988/blender-skills`):
+  - `blender-image-to-3d`
+  - `cartoon-style`
+  - `rigging`
+  - `stylized-style`
+- **Three.js Game Suite** (`majidmanzarpour/threejs-game-skills`):
   - `threejs-game-director` (entrypoint / router)
   - `threejs-gameplay-systems`
   - `threejs-aaa-graphics-builder`
@@ -46,6 +50,13 @@ Antigravity automatically discovers workspace skills under `.agents/skills/`:
   - `threejs-3d-generator`
   - `threejs-image-generator`
   - `threejs-audio-generator`
+- **Three.js Best Practices** (`emalorenzo/three-agent-skills`):
+  - `three-best-practices`
+- **Game Dev Craft** (`gamedev-skills/awesome-gamedev-agent-skills`):
+  - `game-feel`
+  - `audio-design`
+  - `level-design`
+  - `shader-programming`
 
 Optional: to mirror these skills globally on a new machine:
 ```bash
@@ -100,7 +111,7 @@ npx playwright install chromium
 
 ```text
 mousebrain/
-├── .agents/skills/                  # 11 bundled Antigravity skills
+├── .agents/skills/                  # 19 bundled Antigravity skills
 ├── AGENTS.md                        # Short auto-discovered rules for Antigravity
 ├── ANTIGRAVITY_GUIDE.md             # This full cross-machine handoff guide
 ├── README.md                        # Human quickstart & controls
@@ -108,7 +119,7 @@ mousebrain/
 ├── package.json                     # Vite 8, Three.js 0.184, TS 6, Playwright
 ├── vite.config.ts                   # Dev server on port 5173 (host 0.0.0.0)
 ├── public/assets/models/
-│   ├── mouse_brain.glb              # ~1.3 MB, 33 meshes, 6 clips, socket_brain_laser
+│   ├── mouse_brain.glb              # 831 KB WebP, 32 meshes, 6 clips, 3 shape keys
 │   └── kitchen_cat.glb              # ~502 KB, 39 meshes, 3 clips
 ├── assets/blender/
 │   ├── CH_MouseBrain/
@@ -116,8 +127,8 @@ mousebrain/
 │   │   ├── CH_MouseBrain_master.blend
 │   │   ├── ref/                     # original_photo.jpg, cropped raw & RGBA matte
 │   │   ├── scripts/prep_reference.py
-│   │   ├── build/00_textures.py     # Smooth Pillow textures (brain, veins, vest, shirt, frill)
-│   │   ├── build/01_build_mouse.py  # Sculpt, UV, rig (20 bones), 6 actions, GLB export
+│   │   ├── build/00_textures.py     # Smooth Pillow textures (brain_bump.png saved as RGB!)
+│   │   ├── build/01_build_mouse.py  # Sculpt, UV, rig (20 bones), 6 actions, 3 morphs, WebP GLB
 │   │   ├── textures/
 │   │   └── review/                  # Cycles renders & compare_profile*.png sheets
 │   └── CH_KitchenCat/
@@ -127,21 +138,23 @@ mousebrain/
 │       ├── textures/
 │       └── review/
 ├── scripts/
-│   ├── verify_game.mjs              # Cross-platform Playwright QA + 7 screenshots
+│   ├── verify_game.mjs              # Cross-platform Playwright QA + 8 screenshots
 │   └── inspect-threejs-canvas.mjs   # Canvas pixel & render budget inspector
 └── src/
     ├── main.ts                      # App wiring
-    ├── styles.css                   # Sunlit cartoon-kitchen CSS + responsive mobile UI
-    ├── ui/hud.ts                    # Title, 3D Inspect toolbar, HUD, Pause, Game Over
+    ├── styles.css                   # Sunlit cartoon-kitchen CSS + Wardrobe + responsive mobile UI
+    ├── ui/hud.ts                    # Title, 3D Inspect, Wardrobe Hats Shop, Micro-Missions, HUD, Pause, Game Over
     └── game/
-        ├── config.ts                # Tuning constants, SeededRng, HudSnapshot
-        ├── audio.ts                 # Procedural Web Audio SFX & chase bass groove
-        ├── textures.ts              # CanvasTextures (counter, tile, cereal, cheese, FAAHHH!, fih)
-        ├── kitchenWorld.ts          # Chunk-recycled 3D kitchen counter, windows, steam, dust
-        ├── entities.ts              # MouseController & CatController (GLB loaders + outlines)
-        ├── obstacles.ts             # Traps, toasters, milk, racks, jars, boxes, cloche, books, pickups
-        ├── vfx.ts                   # GLSL Brain Laser, helical ribbon, FAAHHH! popup, shatter debris
-        └── game.ts                  # Main loop, camera rig, inspect mode, input, test hooks
+        ├── config.ts                # Pacing, fg/bg Z zones, 4 KITCHEN_ZONES, HAT_CATALOG, HudSnapshot
+        ├── progression.ts           # Persistent banked cheese, hat unlocks/equip, 3 rotating micro-missions
+        ├── audio.ts                 # Adaptive tempo-scaling Web Audio groove + SFX
+        ├── ImpactPostPass.ts        # Bundled optical shockwave + chromatic fringe pass
+        ├── textures.ts              # CanvasTextures (runner lane, muted tiles, cereal, cheese, FAAHHH!, MEGA, fih)
+        ├── kitchenWorld.ts          # Chunk-recycled kitchen, depthVeil, InstancedMesh cabinets, 4-zone lerp
+        ├── entities.ts              # MouseController (morphs, squash, 3D hats, power-up auras) & CatController
+        ├── obstacles.ts             # Traps, toasters, milk, racks, jars, boxes, cloche, pin, catapult, flame, steam, bubble, tomato, power-ups
+        ├── vfx.ts                   # Muzzle-glued GLSL Brain Laser, charge orb, MEGA FAAHHH! beam, shatter debris
+        └── game.ts                  # Main loop, RoomEnvironment IBL, Bloom+ImpactPass composer, camera rig, input, test hooks
 ```
 
 ---
@@ -193,6 +206,8 @@ python3 "$SKILL/compose_review.py" \
   - In `src/game/entities.ts`, rotating `modelContainer.rotation.y = Math.PI * 0.5` points the character along **`+X`** (running left-to-right), showing the right-facing profile to the `+Z` camera.
 - **Animation pitch sign**: For a `-Y`-facing rig in Blender, **negative `rx_deg` tilts the head UP** (used in `LaserFire` `"FAAHHH!"`), and **positive `rx_deg` tilts DOWN/FORWARD** (used in `Run` torso lean).
 - **Blender 4.5 API**: Do **NOT** use removed `mesh.use_auto_smooth`. Use Principled BSDF socket names `'Base Color'`, `'Roughness'`, `'Specular IOR Level'`, `'Emission Color'`, `'Emission Strength'`.
+- **WebP export grayscale rule**: Blender 4.5 glTF export with `export_image_format="WEBP"` fails with `WebP: Unsupported bytes per pixel: 1` on grayscale (`L`) images. Always convert bump/roughness images (e.g. `brain_bump.png`) to `RGB` in `00_textures.py` so `mouse_brain.glb` stays compact (~831 KB) with zero warnings.
+- **Shape keys (morph targets)**: Export with `export_morph=True` and `export_morph_normal=True`. `CH_MouseBrain` exports 3 morphs driven live in `MouseController.update()`: `Mouth_FAAHHH` (`Mesh_LowerJaw`, `Mesh_MouthCavity`), `Brain_Overload` (`Mesh_Brain`), and `Eyes_Strain` (`Mesh_Eye_*`, `Mesh_EyeRim_*`).
 - **Actions export**: Keep every action pushed onto a muted NLA track with `use_fake_user = True` and export with `export_animation_mode="ACTIONS"` so all 6 mouse clips (`Idle`, `Run`, `Jump`, `Slide`, `LaserFire`, `Stumble`) and all 3 cat clips (`Run`, `Lunge`, `Pounce`) arrive in Three.js.
 - **Subsurf ordering**: Always apply `SUBSURF` modifiers **before** binding vertex groups/armature so weights stay clean and normalized.
 
@@ -213,40 +228,47 @@ Start `npm run dev` in one terminal, then run:
 node scripts/verify_game.mjs
 ```
 On Windows/macOS/Linux with a custom Chrome binary, pass `CHROME_PATH=/path/to/chrome node scripts/verify_game.mjs`.
-This script checks `0` console/page errors, verifies both GLBs and all 6 mouse animation clips load, tests gameplay progression (running, zapping, jumping, game over, restart), and writes 7 screenshots to `artifacts/qa/` (gitignored):
-1. `01_title_desktop.png` (1280×720)
-2. `02_inspect_mouse_closeup.png` (1280×720)
-3. `03_playing_running.png` (1280×720)
-4. `04_brain_laser_firing.png` (1280×720)
-5. `05_jump_action.png` (1280×720)
-6. `06_gameover.png` (1280×720)
-7. `07_mobile_playing.png` (390×844 touch viewport)
+This script checks `0` console/page errors, verifies both GLBs, all 6 mouse animation clips, all 3 shape keys, `postProcessingActive: true`, tests gameplay progression (running, zapping, MEGA laser, zone switching, Wardrobe shop, game over, restart), and writes 8 screenshots to `artifacts/qa/` (gitignored):
+1. `01_title_desktop.png` (1280×720) — title screen, missions strip, fg/bg depth separation
+2. `02_inspect_mouse_closeup.png` (1280×720) — 3D model turntable with Chef Toque hat
+3. `03_playing_running.png` (1280×720) — active chase pacing, cat-mouse-obstacle spacing
+4. `04_mega_laser_firing.png` (1280×720) — piercing `MEGA FAAHHH!` beam, shockwave, starburst decal
+5. `05_zone_midnight.png` (1280×720) — Midnight Fridge Raid zone lit by pink brain PointLight
+6. `06_shop_modal.png` (1280×720) — Wardrobe Hats Shop with Cheese Crown live preview
+7. `07_gameover.png` (1280×720) — Game Over card + verified restart check
+8. `08_mobile_playing.png` (390×844) — portrait mobile touch UI & framing
 
 ### Deterministic Test Hooks (`window.__THREE_GAME_TEST_HOOKS__`)
 Defined in `src/game/game.ts`:
-- `getState()` — returns full `HudSnapshot` + `playerX`, `playerY`, `speed`, `loadedMouse`, `loadedCat`, `mouseClips`, `obstacleCount`, `collectibleCount`.
-- `startRun()` / `inspectModel()` / `setInspectAnim(name)` / `setInspectYaw(yaw)`
-- `triggerJump()` / `triggerSlide()` / `fireLaser()`
-- `spawnTestObstacle(kind, aheadOffset)` — `kind`: `'mousetrap' | 'toaster' | 'milk_puddle' | 'utensil_rack' | 'pickle_jars' | 'cereal_box' | 'cheese_cloche' | 'cookbook_platform'`
+- `getState()` — returns full `HudSnapshot` + `playerX`, `playerY`, `speed`, `loadedMouse`, `loadedCat`, `mouseClips`, `mouseMorphs`, `obstacleCount`, `collectibleCount`, `postProcessingActive`.
+- `startRun()` / `inspectModel()` / `openShop()` / `equipHat(id)` / `grantCheese(n)` / `setZone(idx)`
+- `setInspectAnim(name)` / `setInspectYaw(yaw)`
+- `triggerJump()` / `triggerSlide()` / `fireLaser()` / `fireMegaLaser()`
+- `spawnTestObstacle(kind, aheadOffset)` — `kind`: `'mousetrap' | 'toaster' | 'milk_puddle' | 'utensil_rack' | 'pickle_jars' | 'cereal_box' | 'cheese_cloche' | 'cookbook_platform' | 'rolling_pin' | 'catapult_board' | 'gas_flame' | 'steam_updraft' | 'soap_bubble' | 'cat_tomato'`
 - `triggerGameOver()` / `advanceSim(seconds)` / `getRendererStats()`
 
 ---
 
 ## 7. Already-Solved Pitfalls (Do Not Reintroduce!)
 
-1. **Laser origin bone offset**: Blender's `socket_brain_laser` bone `matrix_parent_inverse` exported slightly behind the mouse; `MouseController.getLaserOrigin()` now computes the front-upper brain crown reliably from `root.position` (`px + 0.14, py + 1.38, pz + 0.02`).
+1. **Laser origin bone offset & tracking**: Blender's `socket_brain_laser` bone `matrix_parent_inverse` exported slightly behind the mouse; `MouseController.getLaserOrigin()` computes the front-upper brain crown reliably from `root.position` (`px + 0.16, py + 1.38 * squashY, pz + 0.02`), and `VfxSystem.update()` aligns active beams every frame so they stay glued while sprinting.
 2. **Laser impact ring orientation**: `TorusGeometry` rotated by `rotation.x = Math.PI * 0.5` inside the `+X`-aligned beam group appeared edge-on as a vertical white column. Both impact and muzzle rings now invert the beam quaternion (`quaternion.copy(quat).invert()`) so they face the camera cleanly.
-3. **Dark metals without an environment map**: High `metalness` (`0.85+`) made copper pots, kettle, and toaster render near-black. Metals are calibrated around `metalness: 0.30–0.38`, `roughness: 0.30–0.36` with warm base colors.
-4. **Chest frill UV bug**: `build_sphere` creates unit spheres (`[-1, 1]`) before scaling; always pass `(-1.0, 1.0, -1.0, 1.0)` when side-projecting unit spheres like `Mesh_ChestFrill`.
-5. **Fridge/cabinet overlap**: In chunk variant 1 (`src/game/kitchenWorld.ts`), the retro mint fridge sits at `x = 2.0`, so the first upper cabinet must stay at `x = 6.2` (not `3.2`).
-6. **Favicon 404**: `index.html` uses an inline data-URI SVG favicon so browsers produce **0** console errors.
-7. **Mobile HUD spacing**: `.meter-head` needs `gap: 10px` and `white-space: nowrap` so `BRAIN LASER` and `100%` never collide at `390px` width.
+3. **Selective bloom & exposure washout**: `UnrealBloomPass` with low threshold (`~1.08`) + high exposure (`1.05`) + `AdditiveBlending` laser sheaths blew out white marble, hats, and cat muzzles into milky fog. Keep `toneMappingExposure = 0.86`, `UnrealBloomPass` at `(strength: 0.22, radius: 0.26, threshold: 1.48)`, `RoomEnvironment` `environmentIntensity` at `0.24` (daytime) / `0.08` (midnight), and use `NormalBlending` on the outer plasma cylinder so magenta/cyan stays vivid while only the HDR core/helix blooms.
+4. **Optical shockwave chromatic smearing**: Keep `ImpactPostPass` `uChroma` conservative (`impactDecay * 0.12` during decay, `strength * 0.16` on trigger) so the `MEGA FAAHHH!` starburst text and ink outlines stay sharp.
+5. **Figure-ground separation**: Keep the active runner lane inside `Z ∈ [-0.74, +0.74]` with crisp trim edges and dark contact shadows, put a seamless atmospheric `depthVeil` plane at `Z = -1.65` (`renderOrder = -1`), and recess muted background appliances to `Z ∈ [-2.85, -2.66]` with no `castShadow`.
+6. **Non-vanishing invulnerability feedback**: Never toggle `modelContainer.visible = false` during `invulnTimer` (causes players and QA screenshots to lose sight of the hero). Keep it always visible and pulse the brain emissive / `PointLight` shimmer instead.
+7. **Portrait mobile framing**: Check `const isPortrait = this.camera.aspect < 0.85` in `updateCamera()` so narrow screens (`390×844`) pull back (`z = 16.4`) and keep MouseBrain (including tail) comfortably framed with clear obstacle sightline ahead.
+8. **WebP grayscale export error**: `export_image_format="WEBP"` throws `Unsupported bytes per pixel: 1` on `L`-mode PNGs; save `brain_bump.png` as `RGB`.
+9. **Playwright SwiftShader contention**: In `scripts/verify_game.mjs`, always `await context.close()` on the desktop context before opening `mobileCtx` so two WebGL post-processing composers don't compete on CPU SwiftShader and time out.
+10. **Chest frill UV bug**: `build_sphere` creates unit spheres (`[-1, 1]`) before scaling; always pass `(-1.0, 1.0, -1.0, 1.0)` when side-projecting unit spheres like `Mesh_ChestFrill`.
+11. **Fridge/cabinet overlap**: In chunk variant 1 (`src/game/kitchenWorld.ts`), the retro mint fridge sits at `x = 2.0`, so the first upper cabinet must stay at `x = 6.2` (not `3.2`).
+12. **Favicon 404**: `index.html` uses an inline data-URI SVG favicon so browsers produce **0** console errors.
+13. **Mobile HUD spacing**: `.meter-head` needs `gap: 10px` and `white-space: nowrap` so `BRAIN LASER` and `100%` never collide at `390px` width.
 
 ---
 
 ## 8. Suggested Next Steps for Extensions
 - **Static hosting / deploy**: Add `base: './'` (or repo subpath `/mousebrain/`) in `vite.config.ts` if deploying to GitHub Pages.
-- **Laser beam muzzle tracking**: Optionally translate the muzzle ring smoothly with `playerX` during the `0.30s` laser flash so it stays glued to the mouse's glowing brain while sprinting at high speeds.
-- **New obstacles & power-ups**: Add a **Rolling Pin** slide hazard, a **Spinning Blender** jump hazard, or a **Swiss Magnet** pickup that pulls nearby cheese wedges.
-- **Cat & Boss polish**: Add a paw-swipe shockwave when `catProximity > 0.7`, or periodic kitchen spice-shaker projectiles!
-- **Optional audio upgrade**: Drop real recorded `"FAAHHH!"` voice clip or kitchen ambience into `public/assets/audio/` and load them via Web Audio buffer in `src/game/audio.ts`.
+- **Recorded audio upgrade**: Drop real recorded `"FAAHHH!"` voice clip or kitchen ambience into `public/assets/audio/` and load them via Web Audio buffer in `src/game/audio.ts`.
+- **Achievements & daily seed leaderboard**: Persist daily seeded runs (`SeededRng`) with personal bests per Kitchen Zone and shareable run codes.
+- **Extra hats & brain trails**: Add particle ribbon trails unlocked alongside future Wardrobe hats.

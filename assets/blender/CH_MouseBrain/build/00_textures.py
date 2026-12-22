@@ -112,7 +112,7 @@ def make_brain_textures() -> None:
         bd.line(pts, fill=55, width=18, joint="curve")
         ed.line(pts, fill=(255, 62, 172), width=8, joint="curve")
 
-    bump = bump.filter(ImageFilter.GaussianBlur(radius=5))
+    bump = bump.filter(ImageFilter.GaussianBlur(radius=5)).convert("RGB")
     emissive = emissive.filter(ImageFilter.GaussianBlur(radius=2))
 
     albedo.save(OUT / "brain_albedo.png")

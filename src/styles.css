@@ -543,3 +543,137 @@ body {
     padding: 6px 10px 7px;
   }
 }
+.mission-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 720px;
+}
+
+.mission-strip.compact {
+  margin-bottom: 14px;
+}
+
+.mission-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(255, 248, 236, 0.94);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.mission-chip.done {
+  background: #c8f5cd;
+}
+
+.mission-chip .m-prog {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.hud-pill.pwr {
+  background: #ffe998;
+  font-size: 0.86rem;
+}
+
+.hud-pill.pwr.cyan {
+  background: #b9f2ff;
+}
+
+.hud-toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hud-toast.mission {
+  background: #c8f5cd;
+}
+
+/* ---------- WARDROBE SHOP ---------- */
+.shop-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.shop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-drawer {
+  align-self: flex-end;
+  width: min(390px, 100%);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+
+.hat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--cream-dark);
+  border: 2.5px solid var(--ink);
+  border-radius: 13px;
+}
+
+.hat-card.active {
+  background: #ffe3f1;
+}
+
+.hat-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hat-emoji {
+  font-size: 1.45rem;
+}
+
+.hat-name {
+  font-weight: 900;
+  font-size: 0.92rem;
+}
+
+.hat-desc {
+  font-size: 0.74rem;
+  opacity: 0.78;
+}
+
+.comic-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}

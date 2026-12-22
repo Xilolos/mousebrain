@@ -1,10 +1,12 @@
-/** Web Audio procedural cartoon SFX & cheerful upbeat kitchen-chase groove. */
+/** Adaptive Web Audio procedural cartoon SFX & tempo-scaling kitchen-chase groove. */
 export class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private muted = false;
-  private grooveTimer: number | null = null;
+  private grooveActive = false;
+  private grooveAccum = 0;
   private stepIdx = 0;
+  private intensity = 0; // 0 = relaxed, 1 = intense cat chase!
 
   constructor(initialMuted = false) {
     this.muted = initialMuted;
@@ -41,17 +43,23 @@ export class SoundEngine {
   }
 
   public startGroove(): void {
-    if (this.grooveTimer !== null) return;
-    this.grooveTimer = window.setInterval(() => {
-      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-      this.playGrooveStep(this.stepIdx++);
-    }, 155);
+    this.grooveActive = true;
+    this.grooveAccum = 0;
   }
 
   public stopGroove(): void {
-    if (this.grooveTimer !== null) {
-      clearInterval(this.grooveTimer);
-      this.grooveTimer = null;
+    this.grooveActive = false;
+  }
+
+  public updateGroove(dt: number, catProximity: number, boosted: boolean): void {
+    if (!this.grooveActive || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    this.intensity = Math.max(catProximity, boosted ? 0.85 : 0);
+    // Smooth adaptive tempo: 185ms relaxed -> 126ms frantic!
+    const stepDur = 0.185 - this.intensity * 0.059;
+    this.grooveAccum += dt;
+    if (this.grooveAccum >= stepDur) {
+      this.grooveAccum -= stepDur;
+      this.playGrooveStep(this.stepIdx++);
     }
   }
 
@@ -60,7 +68,6 @@ export class SoundEngine {
     const out = this.masterGain;
     if (!ctx || !out) return;
     const now = ctx.currentTime;
-    // Playful Tom-&-Jerry bouncy bass walking pattern
     const bassNotes = [130.81, 0, 164.81, 196.0, 220.0, 0, 196.0, 164.81, 146.83, 0, 174.61, 220.0, 196.0, 0, 164.81, 146.83];
     const freq = bassNotes[step % bassNotes.length];
     if (freq > 0) {
@@ -68,24 +75,40 @@ export class SoundEngine {
       const g = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.09, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      g.gain.setValueAtTime(0.085, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       osc.connect(g).connect(out);
       osc.start(now);
-      osc.stop(now + 0.14);
+      osc.stop(now + 0.13);
     }
-    // Crisp woodblock tick on offbeats
     if (step % 2 === 1) {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(step % 4 === 3 ? 980 : 720, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
-      g.gain.setValueAtTime(0.035, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
+      g.gain.setValueAtTime(0.032, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
       osc.connect(g).connect(out);
       osc.start(now);
-      osc.stop(now + 0.045);
+      osc.stop(now + 0.04);
+    }
+    // Adaptive high staccato chase melody layer when cat is close or boosted!
+    if (this.intensity > 0.55 && step % 2 === 0) {
+      const lead = [523.25, 659.25, 587.33, 783.99, 698.46, 659.25, 587.33, 493.88];
+      const f = lead[(step >> 1) % lead.length];
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'square';
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      osc.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.025 * this.intensity, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(lp).connect(g).connect(out);
+      osc.start(now);
+      osc.stop(now + 0.08);
     }
   }
 
@@ -97,15 +120,48 @@ export class SoundEngine {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = doubleJump ? 'sine' : 'triangle';
-    const startF = doubleJump ? 390 : 250;
-    const endF = doubleJump ? 820 : 540;
-    osc.frequency.setValueAtTime(startF, now);
-    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.14);
+    const j = (Math.random() - 0.5) * 28;
+    osc.frequency.setValueAtTime((doubleJump ? 390 : 250) + j, now);
+    osc.frequency.exponentialRampToValueAtTime((doubleJump ? 820 : 540) + j, now + 0.14);
     g.gain.setValueAtTime(0.24, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
     osc.connect(g).connect(out);
     osc.start(now);
     osc.stop(now + 0.17);
+  }
+
+  public playCatapult(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.24);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc.connect(g).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.29);
+  }
+
+  public playBubblePop(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(1250, now + 0.08);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+    osc.connect(g).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.11);
   }
 
   public playSlide(): void {
@@ -131,14 +187,28 @@ export class SoundEngine {
     noise.start(now);
   }
 
-  /** Iconic psychic Brain Laser blast + playful formant "FAAHHH!" sweep! */
+  public playChargeTick(ratio: number): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320 + ratio * 660, now);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(g).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  }
+
   public playLaser(overcharge = false): void {
     const ctx = this.ctx;
     const out = this.masterGain;
     if (!ctx || !out || this.muted) return;
     const now = ctx.currentTime;
 
-    // 1. Zap carrier
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'sawtooth';
@@ -154,7 +224,7 @@ export class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.31);
 
-    // 2. Comedic "FAAHHH" formant sweep
+    // Comedic "FAAHHH" formant sweep
     const voice = ctx.createOscillator();
     const f1 = ctx.createBiquadFilter();
     const vg = ctx.createGain();
@@ -166,11 +236,31 @@ export class SoundEngine {
     f1.frequency.setValueAtTime(780, now);
     f1.frequency.linearRampToValueAtTime(1180, now + 0.14);
     f1.Q.value = 3.2;
-    vg.gain.setValueAtTime(0.14, now);
+    vg.gain.setValueAtTime(0.15, now);
     vg.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
     voice.connect(f1).connect(vg).connect(out);
     voice.start(now);
     voice.stop(now + 0.34);
+  }
+
+  public playMegaLaser(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    // Huge chordal psychic beam blast!
+    [140, 280, 620, 1240].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.25, now + 0.52);
+      g.gain.setValueAtTime(idx === 0 ? 0.24 : 0.13, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(g).connect(out);
+      osc.start(now);
+      osc.stop(now + 0.56);
+    });
   }
 
   public playShatter(): void {
@@ -190,12 +280,11 @@ export class SoundEngine {
     hp.type = 'highpass';
     hp.frequency.setValueAtTime(1800, now);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.32, now);
+    g.gain.setValueAtTime(0.30, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
     noise.connect(hp).connect(g).connect(out);
     noise.start(now);
 
-    // High glass tinkle ping
     [2200, 2940, 3520].forEach((freq, i) => {
       const o = ctx.createOscillator();
       const og = ctx.createGain();
@@ -214,7 +303,7 @@ export class SoundEngine {
     const out = this.masterGain;
     if (!ctx || !out || this.muted) return;
     const now = ctx.currentTime;
-    const base = 523.25 * Math.pow(1.06, Math.min(12, combo - 1));
+    const base = 523.25 * Math.pow(1.055, Math.min(12, combo - 1));
     const notes = golden ? [base, base * 1.25, base * 1.5, base * 2] : [base, base * 1.25];
     notes.forEach((f, idx) => {
       const osc = ctx.createOscillator();
@@ -222,11 +311,49 @@ export class SoundEngine {
       osc.type = golden ? 'triangle' : 'sine';
       const t = now + idx * (golden ? 0.055 : 0.045);
       osc.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(golden ? 0.22 : 0.18, t);
+      g.gain.setValueAtTime(golden ? 0.22 : 0.17, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
       osc.connect(g).connect(out);
       osc.start(t);
       osc.stop(t + 0.19);
+    });
+  }
+
+  public playPowerup(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      const t = now + i * 0.055;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.20, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.20);
+    });
+  }
+
+  public playMissionComplete(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      const t = now + i * 0.07;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.28);
     });
   }
 
@@ -248,6 +375,23 @@ export class SoundEngine {
     osc.stop(now + 0.23);
   }
 
+  public playCatThrow(): void {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    if (!ctx || !out || this.muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(840, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.18);
+    g.gain.setValueAtTime(0.15, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(g).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.20);
+  }
+
   public playStumble(): void {
     const ctx = this.ctx;
     const out = this.masterGain;
@@ -263,7 +407,7 @@ export class SoundEngine {
     osc.connect(g).connect(out);
     osc.start(now);
     osc.stop(now + 0.26);
-    // Angry cat chirp!
+
     const cat = ctx.createOscillator();
     const cg = ctx.createGain();
     cat.type = 'triangle';
