@@ -268,7 +268,7 @@ Defined in `src/game/game.ts`:
 ---
 
 ## 8. Suggested Next Steps for Extensions
-- **Static hosting / deploy**: Add `base: './'` (or repo subpath `/mousebrain/`) in `vite.config.ts` if deploying to GitHub Pages.
+- **Static hosting / deploy**: Configured for GitHub Pages (`https://xilolos.github.io/mousebrain/`) via `base: './'` in `vite.config.ts`, `import.meta.env.BASE_URL` asset loading, and `.github/workflows/deploy-pages.yml`.
 - **Recorded audio upgrade**: Drop real recorded `"FAAHHH!"` voice clip or kitchen ambience into `public/assets/audio/` and load them via Web Audio buffer in `src/game/audio.ts`.
 - **Achievements & daily seed leaderboard**: Persist daily seeded runs (`SeededRng`) with personal bests per Kitchen Zone and shareable run codes.
 - **Extra hats & brain trails**: Add particle ribbon trails unlocked alongside future Wardrobe hats.

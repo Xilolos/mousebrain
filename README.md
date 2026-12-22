@@ -1,5 +1,7 @@
 # MouseBrain: FAAHHH!
 
+**Play Live:** https://xilolos.github.io/mousebrain/
+
 A playful **2.5D endless kitchen counter runner** built with **Three.js + Vite + TypeScript**, starring a faithful rigged **Blender 4.5.9 LTS** 3D model of a hand-drawn MS Paint mouse — complete with a giant exposed pink brain, strained temple veins, golden vest, blue collared shirt, **sculpted running legs with 3-toed feet**, brain lasers, cheese pickups, a chasing ginger tabby cat, and an interactive **3D MODEL** viewer.
 
 > **Using Antigravity on another machine?** Start with **[`ANTIGRAVITY_GUIDE.md`](./ANTIGRAVITY_GUIDE.md)** (and [`AGENTS.md`](./AGENTS.md)). All 19 workspace skills are already bundled in `.agents/skills/`.

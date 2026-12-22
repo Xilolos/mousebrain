@@ -199,7 +199,7 @@ export class MouseController {
     this.squashY = sy;
   }
 
-  public async load(url = '/assets/models/mouse_brain.glb'): Promise<void> {
+  public async load(url = `${import.meta.env.BASE_URL}assets/models/mouse_brain.glb`): Promise<void> {
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync(url);
     const model = gltf.scene;
@@ -401,7 +401,7 @@ export class CatController {
     this.root.add(this.fihBubble);
   }
 
-  public async load(url = '/assets/models/kitchen_cat.glb'): Promise<void> {
+  public async load(url = `${import.meta.env.BASE_URL}assets/models/kitchen_cat.glb`): Promise<void> {
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync(url);
     const model = gltf.scene;

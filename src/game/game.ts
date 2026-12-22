@@ -214,8 +214,8 @@ export class MouseBrainGame {
     this.updateCamera(1);
 
     void Promise.all([
-      this.mouse.load('/assets/models/mouse_brain.glb'),
-      this.cat.load('/assets/models/kitchen_cat.glb'),
+      this.mouse.load(`${import.meta.env.BASE_URL}assets/models/mouse_brain.glb`),
+      this.cat.load(`${import.meta.env.BASE_URL}assets/models/kitchen_cat.glb`),
     ]).then(() => {
       this.mouse.setHat(this.progression.getEquippedHat());
       this.emitHud();
