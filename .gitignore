@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+artifacts/
+*.log
+*.blend1
+playwright-report/
+.DS_Store

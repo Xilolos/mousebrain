@@ -1,0 +1,74 @@
+{
+  "blend": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_MouseBrain/CH_MouseBrain_master.blend",
+  "mode": "material",
+  "engine": "cycles",
+  "bbox_min": [
+    -0.36920711398124695,
+    -0.7055805921554565,
+    -0.015533052384853363
+  ],
+  "bbox_max": [
+    0.3985999822616577,
+    0.7330043911933899,
+    1.6238254308700562
+  ],
+  "size_xyz": [
+    0.767807126045227,
+    1.4385850429534912,
+    1.6393585205078125
+  ],
+  "objects": [
+    "Mesh_Brain",
+    "Mesh_Head",
+    "Mesh_LowerJaw",
+    "Mesh_Nose",
+    "Mesh_EyeRim_L",
+    "Mesh_Eye_L",
+    "Mesh_Pupil_L",
+    "Mesh_Brow_L",
+    "Mesh_EyeRim_R",
+    "Mesh_Eye_R",
+    "Mesh_Pupil_R",
+    "Mesh_Brow_R",
+    "Mesh_MouthCavity",
+    "Mesh_BuckTooth",
+    "Mesh_ToothLine",
+    "Mesh_Collar",
+    "Mesh_ChestFrill",
+    "Mesh_Vest",
+    "Mesh_Button_0",
+    "Mesh_Button_1",
+    "Mesh_Button_2",
+    "Mesh_Button_3",
+    "Mesh_Arm_L",
+    "Mesh_Hand_L",
+    "Mesh_Arm_R",
+    "Mesh_Hand_R",
+    "Mesh_Shorts",
+    "Mesh_Leg_L",
+    "Mesh_Foot_L",
+    "Mesh_Leg_R",
+    "Mesh_Foot_R",
+    "Mesh_Tail"
+  ],
+  "renders": {
+    "left": {
+      "file": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_MouseBrain/review/v3/run/material_left.png",
+      "az_el_lens": [
+        270,
+        0,
+        0
+      ],
+      "distance": 4.3839035630226135
+    },
+    "threequarter": {
+      "file": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_MouseBrain/review/v3/run/material_threequarter.png",
+      "az_el_lens": [
+        35,
+        15,
+        50
+      ],
+      "distance": 3.768083180300891
+    }
+  }
+}

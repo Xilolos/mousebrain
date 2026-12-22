@@ -1,0 +1,81 @@
+{
+  "blend": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_KitchenCat/CH_KitchenCat_master.blend",
+  "mode": "material",
+  "engine": "cycles",
+  "bbox_min": [
+    -0.686874270439148,
+    -1.4580774307250977,
+    -0.21947267651557922
+  ],
+  "bbox_max": [
+    0.4999999701976776,
+    1.5317879915237427,
+    1.7444491386413574
+  ],
+  "size_xyz": [
+    1.186874270439148,
+    2.989865303039551,
+    1.9639217853546143
+  ],
+  "objects": [
+    "Cat_Body",
+    "Cat_Belly",
+    "Cat_ChestBib",
+    "Cat_Head",
+    "Cat_Muzzle",
+    "Cat_Jaw",
+    "Cat_Mouth",
+    "Cat_Nose",
+    "Cat_Fang_L",
+    "Cat_Fang_R",
+    "Cat_Ear_L",
+    "Cat_EarInner_L",
+    "Cat_Ear_R",
+    "Cat_EarInner_R",
+    "Cat_Eye_L",
+    "Cat_Pupil_L",
+    "Cat_Brow_L",
+    "Cat_Eye_R",
+    "Cat_Pupil_R",
+    "Cat_Brow_R",
+    "Cat_Whisker_L_0",
+    "Cat_Whisker_L_1",
+    "Cat_Whisker_L_2",
+    "Cat_Whisker_R_0",
+    "Cat_Whisker_R_1",
+    "Cat_Whisker_R_2",
+    "Cat_Shoulder_L",
+    "Cat_LegF_L",
+    "Cat_PawF_L",
+    "Cat_Hip_L",
+    "Cat_LegB_L",
+    "Cat_PawB_L",
+    "Cat_Shoulder_R",
+    "Cat_LegF_R",
+    "Cat_PawF_R",
+    "Cat_Hip_R",
+    "Cat_LegB_R",
+    "Cat_PawB_R",
+    "Cat_Tail"
+  ],
+  "renders": {
+    "left": {
+      "file": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_KitchenCat/review/v2/material_left.png",
+      "az_el_lens": [
+        270,
+        0,
+        0
+      ],
+      "distance": 6.573167640065648
+    },
+    "threequarter": {
+      "file": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_KitchenCat/review/v2/material_threequarter.png",
+      "az_el_lens": [
+        35,
+        15,
+        50
+      ],
+      "distance": 5.581299853407673
+    }
+  }
+}

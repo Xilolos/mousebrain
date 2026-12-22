@@ -1,0 +1,65 @@
+{
+  "blend": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_MouseBrain/CH_MouseBrain_master.blend",
+  "mode": "material",
+  "engine": "cycles",
+  "bbox_min": [
+    -0.34456273913383484,
+    -0.32917943596839905,
+    0.0009199976921081543
+  ],
+  "bbox_max": [
+    0.3440415561199188,
+    0.813552975654602,
+    1.650998830795288
+  ],
+  "size_xyz": [
+    0.6886042952537537,
+    1.1427323818206787,
+    1.6500787734985352
+  ],
+  "objects": [
+    "Mesh_Brain",
+    "Mesh_Head",
+    "Mesh_LowerJaw",
+    "Mesh_Nose",
+    "Mesh_EyeRim_L",
+    "Mesh_Eye_L",
+    "Mesh_Pupil_L",
+    "Mesh_Brow_L",
+    "Mesh_EyeRim_R",
+    "Mesh_Eye_R",
+    "Mesh_Pupil_R",
+    "Mesh_Brow_R",
+    "Mesh_MouthCavity",
+    "Mesh_BuckTooth",
+    "Mesh_ToothLine",
+    "Mesh_Collar",
+    "Mesh_ChestFrill",
+    "Mesh_Vest",
+    "Mesh_Button_0",
+    "Mesh_Button_1",
+    "Mesh_Button_2",
+    "Mesh_Button_3",
+    "Mesh_Arm_L",
+    "Mesh_Hand_L",
+    "Mesh_Arm_R",
+    "Mesh_Hand_R",
+    "Mesh_Shorts",
+    "Mesh_Leg_L",
+    "Mesh_Foot_L",
+    "Mesh_Leg_R",
+    "Mesh_Foot_R",
+    "Mesh_Tail"
+  ],
+  "renders": {
+    "left": {
+      "file": "/home/antigravity/Xilolos/mousebrain/assets/blender/CH_MouseBrain/review/pose_laser/material_left.png",
+      "az_el_lens": [
+        270,
+        0,
+        0
+      ],
+      "distance": 4.344302147626877
+    }
+  }
+}
